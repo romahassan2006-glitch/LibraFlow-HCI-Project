@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>LibraFlow Mobile App — Library Book Search & Borrowing</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+:root{
+  --primary:#db2777;--primary-dark:#9d174d;--primary-soft:#fdf2f8;--accent:#ec4899;
+  --ink:#2d1221;--ink-2:#5c374c;--muted:#8f6b7f;--bg:#fdf7fa;--surface:#ffffff;
+  --line:#f0dbe6;--blue:#7c3aed;--blue-soft:#f5f3ff;--red:#e11d48;--red-soft:#fff0f3;
+  --amber:#d97706;--amber-soft:#fef5e7;--green:#059669;--green-soft:#ecfdf5;
+}
+body.dark{
+  --bg:#12080e;--surface:#1f0f18;--ink:#fce7f3;--ink-2:#e5c3d5;--muted:#b58ea3;
+  --line:#3b1d2e;--primary-soft:rgba(236,72,153,0.18);--blue-soft:rgba(124,58,237,0.18);
+  --red-soft:rgba(225,29,72,0.18);--amber-soft:rgba(217,119,6,0.16);--green-soft:rgba(5,150,105,0.18);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#1e1018;font-family:"Plus Jakarta Sans",system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;padding:16px}
+.phone{width:390px;max-width:100%;height:812px;max-height:94vh;background:var(--bg);color:var(--ink);border-radius:38px;border:8px solid #14080f;box-shadow:0 30px 70px rgba(0,0,0,0.45);display:flex;flex-direction:column;overflow:hidden;position:relative}
+.statusbar{height:30px;padding:0 22px;display:flex;justify-content:space-between;align-items:center;font-size:11.5px;font-weight:700;background:var(--surface);color:var(--ink);flex-shrink:0}
+.appbar{padding:12px 18px;background:var(--surface);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
+.appbar h2{margin:0;font-size:16.5px;font-weight:800;letter-spacing:-0.3px}
+.iconbtn{border:1px solid var(--line);background:var(--bg);color:var(--ink);width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:15px;cursor:pointer}
+.content{flex:1;overflow-y:auto;padding:16px}
+.screen{display:none;animation:fade .18s ease}
+.screen.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.bottomnav{height:66px;background:var(--surface);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);flex-shrink:0}
+.bnav{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10.5px;font-weight:600;color:var(--muted);cursor:pointer;border:none;background:none}
+.bnav span{font-size:17px}
+.bnav.active{color:var(--primary);font-weight:800}
+
+/* Components */
+.brand{font-size:24px;font-weight:800;display:flex;align-items:center;gap:8px;letter-spacing:-0.7px}
+.brand-ic{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,#db2777,#f472b6);color:#fff;display:grid;place-items:center;font-size:18px}
+.brand b{color:var(--primary)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.hero{background:linear-gradient(125deg,#831843,#db2777,#f472b6);color:#fff;border-radius:18px;padding:18px;margin-bottom:14px}
+.hero h3{margin:0 0 6px;font-size:18px;font-weight:800}
+.hero p{margin:0 0 12px;font-size:12.5px;opacity:.92}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px}
+.stat .lbl{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase}
+.stat .val{font-size:24px;font-weight:800;margin-top:3px}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:11.5px;font-weight:700;color:var(--ink-2);margin-bottom:5px}
+.field input,.field select,.field textarea{width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:11px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;outline:none}
+.field input:focus,.field select:focus{border-color:var(--primary)}
+.btn{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink-2);font:inherit;font-weight:700;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.btn.primary{background:linear-gradient(135deg,#db2777,#be185d);color:#fff;border:none;box-shadow:0 6px 16px rgba(219,39,119,0.28)}
+.btn.sm{width:auto;padding:7px 12px;font-size:11.5px;border-radius:9px}
+.btn.danger{background:var(--red-soft);color:var(--red);border-color:rgba(225,29,72,0.25)}
+.badge{display:inline-block;padding:3px 9px;border-radius:20px;font-size:10.5px;font-weight:700}
+.b-ok{background:var(--green-soft);color:var(--green)}
+.b-pink{background:var(--primary-soft);color:var(--primary)}
+.b-blue{background:var(--blue-soft);color:var(--blue)}
+.b-red{background:var(--red-soft);color:var(--red)}
+.b-amb{background:var(--amber-soft);color:var(--amber)}
+.bookrow{display:flex;gap:12px;align-items:center;cursor:pointer}
+.cover{width:48px;height:66px;border-radius:9px;flex-shrink:0;display:grid;place-items:center;color:#fff;font-size:20px}
+.muted{color:var(--muted);font-size:12px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.toast{position:absolute;bottom:78px;left:16px;right:16px;background:#240d1a;color:#fff;padding:11px 14px;border-radius:12px;font-size:12px;font-weight:700;text-align:center;display:none;z-index:20;border-left:4px solid #f472b6}
+.screen-pill{position:fixed;bottom:14px;right:14px;background:#240d1a;color:#fbcfe8;padding:6px 12px;border-radius:20px;font-size:11px;font-weight:700}
+@media(max-width:440px){body{padding:0}.phone{width:100%;height:100vh;max-height:100vh;border-radius:0;border:none}.screen-pill{display:none}}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="statusbar"><span>9:41</span><span>5G 100%</span></div>
+
+  <div class="appbar" id="appbar">
+    <button class="iconbtn" id="backBtn" onclick="goBack()" style="visibility:hidden">←</button>
+    <h2 id="screenTitle">LibraFlow Mobile</h2>
+    <button class="iconbtn" onclick="go('notifications')">🔔</button>
+  </div>
+
+  <div class="content">
+    <!-- SCREEN 1: LOGIN -->
+    <section class="screen active" id="login">
+      <div style="padding:36px 8px 16px">
+        <div class="brand"><div class="brand-ic">📚</div>libraflow<b>.</b></div>
+        <p class="muted" style="margin:8px 0 24px">Library Book Search & Borrowing Mobile App. Sign in to search, borrow, and track due dates.</p>
+        <div class="field"><label>University Email</label><input id="liEmail" type="email" value="roma.hassan@libraflow.edu"></div>
+        <div class="field"><label>Password</label><input id="liPass" type="password" value="Library123!"></div>
+        <button class="btn primary" onclick="doLogin()">Sign In →</button>
+        <div style="height:10px"></div>
+        <button class="btn" onclick="go('signup')">Create Student Account</button>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: SIGN UP -->
+    <section class="screen" id="signup">
+      <div class="card">
+        <h3 style="margin:0 0 6px">Register Member</h3>
+        <p class="muted" style="margin:0 0 14px">Get your digital library card in seconds.</p>
+        <div class="field"><label>Full Name</label><input id="suName" placeholder="e.g. Roma Hassan"></div>
+        <div class="field"><label>University ID</label><input id="suId" placeholder="e.g. 009"></div>
+        <div class="field"><label>Email</label><input id="suEmail" type="email" placeholder="student@university.edu"></div>
+        <div class="field"><label>Password</label><input id="suPass" type="password" placeholder="Min 8 characters"></div>
+        <button class="btn primary" onclick="doSignup()">Create Account →</button>
+        <div style="height:8px"></div>
+        <button class="btn" onclick="go('login')">Back to Sign In</button>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: HOME DASHBOARD -->
+    <section class="screen" id="home">
+      <div class="hero">
+        <div style="font-size:11px;font-weight:700;opacity:.9;margin-bottom:4px">📖 Welcome back, Roma</div>
+        <h3>Find & Borrow Your Next Book</h3>
+        <p>Search 6+ featured titles, reserve copies, and track return dates.</p>
+        <button class="btn sm" style="background:#fff;color:#be185d;border:none;font-weight:800" onclick="go('search')">⌕ Search Catalog</button>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="lbl">Available</div><div class="val" style="color:var(--primary)" id="stAvail">12</div></div>
+        <div class="stat"><div class="lbl">My Loans</div><div class="val" style="color:var(--blue)" id="stLoans">2</div></div>
+        <div class="stat"><div class="lbl">Reservations</div><div class="val" style="color:var(--amber)" id="stRes">1</div></div>
+        <div class="stat"><div class="lbl">Pending Fine</div><div class="val" style="color:var(--red)" id="stFine">Rs. 250</div></div>
+      </div>
+      <div class="row" style="margin:6px 0 10px"><strong>Popular Books</strong><button class="btn sm" onclick="go('search')">See all</button></div>
+      <div id="homePopular"></div>
+    </section>
+
+    <!-- SCREEN 4: SEARCH CATALOG -->
+    <section class="screen" id="search">
+      <div class="field"><input id="q" placeholder="Search title, author or ISBN..." oninput="renderSearch()"></div>
+      <div class="field">
+        <select id="cat" onchange="renderSearch()">
+          <option value="">All Categories</option>
+          <option value="Software Engineering">Software Engineering</option>
+          <option value="Computer Science">Computer Science</option>
+          <option value="Data Science">Data Science</option>
+          <option value="Business">Business</option>
+        </select>
+      </div>
+      <div id="searchList"></div>
+    </section>
+
+    <!-- SCREEN 5: BOOK DETAILS -->
+    <section class="screen" id="details">
+      <div id="detailBox"></div>
+    </section>
+
+    <!-- SCREEN 6: BORROW / CONFIRM -->
+    <section class="screen" id="borrow">
+      <div class="card">
+        <h3 style="margin:0 0 10px">Confirm Borrow Request</h3>
+        <div id="borrowSummary" class="muted" style="margin-bottom:12px"></div>
+        <div class="field"><label>Member Name</label><input id="bMember" value="Roma Hassan"></div>
+        <div class="field"><label>Issue Date</label><input id="bIssue" type="date" value="2026-12-27"></div>
+        <div class="field"><label>Return Due Date (14 days)</label><input id="bDue" type="date" value="2027-01-10"></div>
+        <button class="btn primary" onclick="confirmBorrow()">⇄ Confirm & Borrow Book</button>
+      </div>
+    </section>
+
+    <!-- SCREEN 7: MY LOANS -->
+    <section class="screen" id="loans">
+      <div id="loanList"></div>
+    </section>
+
+    <!-- SCREEN 8: RESERVATIONS -->
+    <section class="screen" id="reservations">
+      <div id="resList"></div>
+    </section>
+
+    <!-- SCREEN 9: FINES & HISTORY -->
+    <section class="screen" id="fines">
+      <div class="card" style="background:var(--red-soft);border-color:rgba(225,29,72,0.2)">
+        <div class="muted">Total Unpaid Fine</div>
+        <div style="font-size:26px;font-weight:800;color:var(--red)" id="fineTotal">Rs. 250</div>
+      </div>
+      <div id="fineList"></div>
+    </section>
+
+    <!-- SCREEN 10: NOTIFICATIONS -->
+    <section class="screen" id="notifications">
+      <div class="card"><strong>Due Date Reminder</strong><div class="muted">"Clean Code" is due on 2027-01-05.</div></div>
+      <div class="card"><strong>Reservation Ready</strong><div class="muted">"Introduction to Algorithms" is held at Rack A-04.</div></div>
+      <div class="card"><strong>Fine Notice</strong><div class="muted">Overdue fine of Rs. 250 pending for Roma Hassan.</div></div>
+    </section>
+
+    <!-- SCREEN 11: PROFILE & SETTINGS -->
+    <section class="screen" id="profile">
+      <div class="card" style="text-align:center">
+        <div style="width:62px;height:62px;border-radius:50%;background:linear-gradient(135deg,#db2777,#f472b6);color:#fff;font-size:24px;font-weight:800;display:grid;place-items:center;margin:0 auto 10px">RF</div>
+        <strong style="font-size:16px">Roma Hassan</strong>
+        <div class="muted">Student · Card ID: 009</div>
+      </div>
+      <div class="card">
+        <div class="row" style="padding:8px 0"><span>Dark Mode</span><button class="btn sm" onclick="toggleDark()">Toggle</button></div>
+        <div class="row" style="padding:8px 0"><span>My Reservations</span><button class="btn sm" onclick="go('reservations')">Open</button></div>
+        <div class="row" style="padding:8px 0"><span>Fines & History</span><button class="btn sm" onclick="go('fines')">Open</button></div>
+      </div>
+      <button class="btn danger" onclick="go('login')">↪ Sign Out</button>
+    </section>
+  </div>
+
+  <div class="bottomnav" id="bnav">
+    <button class="bnav active" data-s="home" onclick="go('home')"><span>⌂</span>Home</button>
+    <button class="bnav" data-s="search" onclick="go('search')"><span>⌕</span>Search</button>
+    <button class="bnav" data-s="loans" onclick="go('loans')"><span>◷</span>Loans</button>
+    <button class="bnav" data-s="reservations" onclick="go('reservations')"><span>★</span>Holds</button>
+    <button class="bnav" data-s="profile" onclick="go('profile')"><span>♙</span>Profile</button>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+<div class="screen-pill" id="sp">Screen 1 / 11 · Login</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const titles={login:'Sign In',signup:'Register',home:'Home',search:'Book Catalog',details:'Book Details',borrow:'Borrow Book',loans:'My Loans',reservations:'Reservations',fines:'Fines & History',notifications:'Notifications',profile:'Profile & Settings'};
+let historyStack=[];
+let selectedBook=null;
+let books=[
+  {id:1,title:'Clean Code',author:'Robert C. Martin',isbn:'978-0132350884',cat:'Software Engineering',copies:4,avail:3,shelf:'Rack A-01',color:'linear-gradient(135deg,#be185d,#ec4899)'},
+  {id:2,title:'The Design of Everyday Things',author:'Don Norman',isbn:'978-0465050659',cat:'Computer Science',copies:3,avail:2,shelf:'Rack B-02',color:'linear-gradient(135deg,#1e3a8a,#2563eb)'},
+  {id:3,title:'Introduction to Algorithms',author:'Thomas H. Cormen',isbn:'978-0262033848',cat:'Computer Science',copies:2,avail:0,shelf:'Rack A-04',color:'linear-gradient(135deg,#b45309,#d97706)'},
+  {id:4,title:'Hands-On Machine Learning',author:'Aurélien Géron',isbn:'978-1492032649',cat:'Data Science',copies:5,avail:4,shelf:'Rack C-03',color:'linear-gradient(135deg,#9d174d,#f472b6)'},
+  {id:5,title:'Atomic Habits',author:'James Clear',isbn:'978-0735211292',cat:'Business',copies:3,avail:2,shelf:'Rack D-01',color:'linear-gradient(135deg,#334155,#475569)'},
+  {id:6,title:'The Pragmatic Programmer',author:'David Thomas',isbn:'978-0135957059',cat:'Software Engineering',copies:2,avail:1,shelf:'Rack A-02',color:'linear-gradient(135deg,#7c3aed,#ec4899)'}
+];
+let loans=[
+  {id:1,bookId:1,title:'Clean Code',due:'2027-01-05',status:'Issued'},
+  {id:2,bookId:3,title:'Introduction to Algorithms',due:'2026-12-15',status:'Overdue'}
+];
+let reservations=[
+  {title:'Introduction to Algorithms',date:'2026-12-21',status:'Pending'}
+];
+let fines=[
+  {book:'Introduction to Algorithms',days:5,amount:250,status:'Unpaid'},
+  {book:'Atomic Habits',days:2,amount:100,status:'Paid'}
+];
+
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2200)}
+function toggleDark(){document.body.classList.toggle('dark');toast('Theme updated!')}
+function doLogin(){go('home');toast('Welcome back to LibraFlow!')}
+function doSignup(){go('home');toast('Account created!')}
+
+function go(s,push=true){
+  const cur=document.querySelector('.screen.active')?.id;
+  if(push && cur && cur!==s) historyStack.push(cur);
+  document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));
+  $(s).classList.add('active');
+  $('screenTitle').textContent=titles[s]||s;
+  const auth=(s==='login'||s==='signup');
+  $('bnav').style.display=auth?'none':'grid';
+  $('appbar').style.display=auth?'none':'flex';
+  $('backBtn').style.visibility=(historyStack.length && !['home','login','signup'].includes(s))?'visible':'hidden';
+  document.querySelectorAll('.bnav').forEach(b=>b.classList.toggle('active',b.dataset.s===s));
+  const idx=Object.keys(titles).indexOf(s)+1;
+  $('sp').textContent=`Screen ${idx} / 11 · ${titles[s]}`;
+  renderAll();
+}
+function goBack(){const prev=historyStack.pop()||'home';go(prev,false)}
+
+function openBook(id){
+  selectedBook=books.find(b=>b.id===id);
+  const b=selectedBook;
+  $('detailBox').innerHTML=`
+    <div class="card">
+      <div class="cover" style="width:100%;height:130px;background:${b.color};margin-bottom:12px;font-size:38px">📘</div>
+      <h3 style="margin:0 0 4px">${b.title}</h3>
+      <div class="muted" style="margin-bottom:10px">${b.author} · ${b.cat}</div>
+      <div class="row" style="margin-bottom:14px"><span class="badge b-blue">ISBN: ${b.isbn}</span><span class="badge ${b.avail>0?'b-ok':'b-red'}">${b.avail}/${b.copies} available</span></div>
+      <div class="muted" style="margin-bottom:14px">Shelf Location: <strong>${b.shelf}</strong></div>
+      ${b.avail>0?`<button class="btn primary" onclick="go('borrow')">⇄ Borrow This Book</button>`:`<button class="btn primary" onclick="reserveBook(${b.id})">★ Reserve Book</button>`}
+    </div>`;
+  go('details');
+}
+function reserveBook(id){
+  const b=books.find(x=>x.id===id);
+  reservations.unshift({title:b.title,date:'2026-12-27',status:'Pending'});
+  toast(`Reserved "${b.title}"`);go('reservations');
+}
+function confirmBorrow(){
+  if(!selectedBook||selectedBook.avail<=0)return toast('No copy available!');
+  selectedBook.avail--;
+  loans.unshift({id:Date.now(),bookId:selectedBook.id,title:selectedBook.title,due:$('bDue').value,status:'Issued'});
+  toast(`Borrowed "${selectedBook.title}"!`);go('loans');
+}
+function returnLoan(id){
+  const l=loans.find(x=>x.id===id);if(!l)return;
+  l.status='Returned';
+  const b=books.find(x=>x.id===l.bookId);if(b)b.avail=Math.min(b.copies,b.avail+1);
+  toast('Book marked returned!');renderAll();
+}
+function renderSearch(){
+  const q=($('q')?.value||'').toLowerCase(),c=$('cat')?.value||'';
+  const list=books.filter(b=>(!q||b.title.toLowerCase().includes(q)||b.author.toLowerCase().includes(q)||b.isbn.toLowerCase().includes(q))&&(!c||b.cat===c));
+  $('searchList').innerHTML=list.map(b=>`<div class="card bookrow" onclick="openBook(${b.id})">
+    <div class="cover" style="background:${b.color}">📘</div>
+    <div style="flex:1"><strong>${b.title}</strong><div class="muted">${b.author}</div><span class="badge ${b.avail>0?'b-ok':'b-red'}" style="margin-top:5px">${b.avail}/${b.copies} avail</span></div>
+    <span style="color:var(--muted)">›</span></div>`).join('')||'<p class="muted">No books found.</p>';
+}
+function renderAll(){
+  $('stAvail').textContent=books.reduce((s,b)=>s+b.avail,0);
+  $('stLoans').textContent=loans.filter(l=>l.status!=='Returned').length;
+  $('stRes').textContent=reservations.length;
+  const pend=fines.filter(f=>f.status==='Unpaid').reduce((s,f)=>s+f.amount,0);
+  $('stFine').textContent='Rs. '+pend;
+  $('fineTotal').textContent='Rs. '+pend;
+  $('homePopular').innerHTML=books.slice(0,3).map(b=>`<div class="card bookrow" onclick="openBook(${b.id})">
+    <div class="cover" style="background:${b.color}">📘</div>
+    <div style="flex:1"><strong>${b.title}</strong><div class="muted">${b.cat} · ${b.shelf}</div></div>
+    <span class="badge ${b.avail>0?'b-ok':'b-red'}">${b.avail>0?'Avail':'Wait'}</span></div>`).join('');
+  renderSearch();
+  if(selectedBook && $('borrowSummary')) $('borrowSummary').innerHTML=`Book: <strong>${selectedBook.title}</strong><br>Author: ${selectedBook.author}`;
+  $('loanList').innerHTML=loans.map(l=>`<div class="card row"><div><strong>${l.title}</strong><div class="muted">Due: ${l.due}</div></div><div><span class="badge ${l.status==='Returned'?'b-ok':l.status==='Overdue'?'b-red':'b-blue'}">${l.status}</span> ${l.status!=='Returned'?`<button class="btn sm" style="margin-top:6px" onclick="returnLoan(${l.id})">Return</button>`:''}</div></div>`).join('');
+  $('resList').innerHTML=reservations.map(r=>`<div class="card row"><div><strong>${r.title}</strong><div class="muted">${r.date}</div></div><span class="badge b-amb">${r.status}</span></div>`).join('');
+  $('fineList').innerHTML=fines.map((f,i)=>`<div class="card row"><div><strong>${f.book}</strong><div class="muted">${f.days} days late · Rs. ${f.amount}</div></div><div>${f.status==='Unpaid'?`<button class="btn sm primary" onclick="fines[${i}].status='Paid';renderAll();toast('Paid!')">Pay</button>`:`<span class="badge b-ok">Paid</span>`}</div></div>`).join('');
+}
+go('login',false);
+</script>
+</body>
+</html>
