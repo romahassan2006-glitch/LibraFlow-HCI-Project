@@ -1,0 +1,594 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LibraFlow — Library Book Search & Borrowing System</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+:root{
+  --sidebar:#240d1a;--sidebar-2:#381629;--accent:#db2777;--accent-2:#ec4899;--accent-hover:#be185d;--accent-soft:#fdf2f8;
+  --amber:#d97706;--amber-soft:#fef5e7;--red:#e11d48;--red-soft:#fff0f3;--blue:#7c3aed;--blue-soft:#f5f3ff;
+  --bg:#fdf7fa;--surface:#ffffff;--ink:#2d1221;--ink-2:#5c374c;--muted:#8f6b7f;
+  --line:#f0dbe6;--line-soft:#f9eef4;
+  --shadow-sm:0 2px 8px rgba(36,13,26,0.05);
+  --shadow-md:0 12px 30px rgba(219,39,119,0.08);
+  --shadow-lg:0 24px 60px rgba(36,13,26,0.16);
+}
+body.dark{
+  --bg:#12080e;--surface:#1f0f18;--ink:#fce7f3;--ink-2:#e5c3d5;--muted:#b58ea3;
+  --line:#3b1d2e;--line-soft:#2c1522;--accent-soft:rgba(236,72,153,0.18);
+  --amber-soft:rgba(217,119,6,0.16);--red-soft:rgba(225,29,72,0.18);--blue-soft:rgba(124,58,237,0.18);
+  --shadow-sm:0 2px 8px rgba(0,0,0,0.3);
+  --shadow-md:0 12px 32px rgba(0,0,0,0.42);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font:14px/1.55 "Plus Jakarta Sans",Inter,system-ui,-apple-system,sans-serif;color:var(--ink);transition:background .25s,color .25s}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+
+/* Login / Signup */
+.login{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 12% 15%,rgba(236,72,153,0.24),transparent 42%),radial-gradient(circle at 88% 82%,rgba(244,114,182,0.18),transparent 40%),linear-gradient(135deg,#fff0f6,#fce7f3)}
+body.dark .login{background:radial-gradient(circle at 12% 15%,rgba(236,72,153,0.2),transparent 40%),#12080e}
+.loginbox{background:var(--surface);width:min(440px,100%);padding:40px 38px;border-radius:24px;border:1px solid var(--line);box-shadow:var(--shadow-lg);position:relative;overflow:hidden}
+.loginbox::before{content:"";position:absolute;inset:0 0 auto 0;height:6px;background:linear-gradient(90deg,#be185d,#ec4899,#f472b6)}
+.brand{font-size:25px;font-weight:800;letter-spacing:-0.9px;margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.brand-icon{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#db2777,#f472b6);color:#fff;display:inline-grid;place-items:center;font-size:17px;box-shadow:0 4px 12px rgba(219,39,119,0.35)}
+.brand span{color:var(--accent)}
+.muted{color:var(--muted);font-size:12.5px;line-height:1.6}
+.field{display:grid;gap:6px;margin:14px 0}
+.field label{font-size:12px;font-weight:700;color:var(--ink-2)}
+.field input,.field select,.field textarea,.toolbar input,.toolbar select{padding:11px 14px;border:1.5px solid var(--line);border-radius:11px;outline:none;background:var(--surface);color:var(--ink);width:100%;transition:all .16s ease}
+.field input:focus,.field select:focus,.field textarea:focus,.toolbar input:focus,.toolbar select:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(219,39,119,0.14)}
+
+/* Buttons */
+.btn{border:1px solid var(--line);background:var(--surface);padding:10px 16px;border-radius:11px;font-weight:700;font-size:12.5px;color:var(--ink-2);display:inline-flex;align-items:center;gap:6px;justify-content:center;box-shadow:var(--shadow-sm);transition:all .16s ease}
+.btn:hover{border-color:#e9a8c9;transform:translateY(-1px);box-shadow:0 6px 16px rgba(219,39,119,0.1)}
+.btn:active{transform:translateY(0)}
+.primary{background:linear-gradient(135deg,#db2777,#be185d);border-color:transparent;color:#fff;box-shadow:0 6px 18px rgba(219,39,119,0.34)}
+.primary:hover{background:linear-gradient(135deg,#be185d,#9d174d);color:#fff;box-shadow:0 8px 22px rgba(219,39,119,0.44)}
+.danger{background:var(--red-soft);border-color:rgba(225,29,72,0.28);color:var(--red)}
+.full{width:100%}
+.linkbtn{background:none;border:none;color:var(--accent);font-size:12.5px;font-weight:700;padding:0}
+.linkbtn:hover{text-decoration:underline}
+
+/* App Shell */
+.app{min-height:100vh}
+.side{position:fixed;inset:0 auto 0 0;width:254px;background:linear-gradient(180deg,#240d1a 0%,#351427 100%);color:#e8cedb;padding:24px 14px;display:flex;flex-direction:column;overflow-y:auto;z-index:20;box-shadow:4px 0 28px rgba(36,13,26,0.14)}
+.side .brand{color:#fff;padding:0 10px 20px}
+.navgroup{color:#b5869e;font-size:10px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;padding:16px 12px 6px}
+.nav{display:flex;align-items:center;gap:10px;padding:10px 13px;border-radius:11px;color:#ebd5e1;margin:2px 0;cursor:pointer;font-size:13px;font-weight:500;transition:all .16s ease;border-left:3px solid transparent}
+.nav:hover{background:rgba(255,255,255,0.08);color:#fff;transform:translateX(2px)}
+.nav.active{background:linear-gradient(90deg,rgba(236,72,153,0.34),rgba(236,72,153,0.1));color:#fff;font-weight:700;border-left-color:#f472b6}
+.sidefoot{margin-top:auto;color:#c9a3b6;font-size:11px;line-height:1.5;padding:14px 12px 8px;border-top:1px solid rgba(255,255,255,0.1)}
+.main{margin-left:254px;padding:26px 34px;max-width:1600px}
+
+/* Top Bar */
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;padding:12px 18px;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow-sm);gap:12px}
+.top-left{display:flex;align-items:center;gap:10px;font-weight:700;font-size:13.5px;color:var(--ink)}
+.status-dot{width:9px;height:9px;border-radius:50%;background:#ec4899;box-shadow:0 0 0 4px rgba(236,72,153,0.22)}
+.top-right{display:flex;align-items:center;gap:10px}
+.pill-date{color:var(--muted);font-size:12px;font-weight:600;background:var(--line-soft);padding:6px 12px;border-radius:20px}
+
+/* Hero Banner on Dashboard */
+.hero{background:linear-gradient(120deg,#831843 0%,#db2777 55%,#f472b6 100%);border-radius:22px;padding:26px 30px;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:20px;box-shadow:0 16px 38px rgba(219,39,119,0.26);overflow:hidden;position:relative}
+.hero-text{max-width:560px;z-index:2}
+.hero-pill{display:inline-block;background:rgba(255,255,255,0.2);backdrop-filter:blur(6px);padding:4px 12px;border-radius:20px;font-size:11.5px;font-weight:700;margin-bottom:10px}
+.hero h2{font-size:26px;margin:0 0 8px;font-weight:800;letter-spacing:-0.6px;line-height:1.25}
+.hero p{margin:0 0 16px;font-size:13.5px;color:rgba(255,255,255,0.92)}
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap}
+.hero .btn-white{background:#fff;color:#be185d;border:none;font-weight:800;padding:10px 18px;border-radius:11px;box-shadow:0 6px 18px rgba(0,0,0,0.14)}
+.hero .btn-glass{background:rgba(255,255,255,0.18);color:#fff;border:1px solid rgba(255,255,255,0.35);font-weight:700;padding:10px 16px;border-radius:11px}
+.hero-art{flex-shrink:0;display:flex;align-items:center;justify-content:center;z-index:2}
+
+/* Featured Books Row */
+.featured-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:16px}
+.fbook{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow-sm);cursor:pointer;transition:all .16s}
+.fbook:hover{transform:translateY(-2px);border-color:var(--accent)}
+.fthumb{width:46px;height:62px;border-radius:8px;flex-shrink:0;display:grid;place-items:center;color:#fff;font-size:19px;box-shadow:0 6px 14px rgba(0,0,0,0.14)}
+
+/* Headings & Cards */
+.heading{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:20px;gap:12px;flex-wrap:wrap}
+.heading h1{font-size:28px;margin:0 0 4px;letter-spacing:-0.8px;color:var(--ink);font-weight:800}
+.heading p{margin:0;color:var(--muted);font-size:13px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:var(--shadow-md);transition:transform .18s ease,box-shadow .18s ease}
+.stats .card{position:relative;overflow:hidden}
+.stats .card::after{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:#db2777}
+.stats .card:nth-child(2)::after{background:#ec4899}
+.stats .card:nth-child(3)::after{background:#7c3aed}
+.stats .card:nth-child(4)::after{background:#e11d48}
+.stats .card:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(219,39,119,0.12)}
+.statlabel{font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.num{font-size:32px;font-weight:800;margin:8px 0 4px;letter-spacing:-1px;color:var(--ink)}
+.content{display:grid;grid-template-columns:1.45fr 1fr;gap:16px;margin-top:16px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.formgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:0 16px}
+.card h3{font-size:15px;margin:0 0 14px;font-weight:800;color:var(--ink);letter-spacing:-0.3px}
+.tablecard{margin-top:16px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;align-items:center}
+.toolbar input,.toolbar select{font-size:12.5px;padding:10px 13px;width:auto;min-width:160px}
+
+/* Tables */
+.tablewrap{overflow:auto;border-radius:12px;border:1px solid var(--line-soft)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;color:var(--muted);font-size:11px;font-weight:800;padding:12px 12px;border-bottom:1px solid var(--line);letter-spacing:.5px;text-transform:uppercase;background:var(--line-soft)}
+td{padding:14px 12px;border-bottom:1px solid var(--line-soft);vertical-align:middle;color:var(--ink-2)}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:var(--line-soft)}
+.badge{display:inline-flex;align-items:center;padding:4px 11px;border-radius:20px;font-size:11px;font-weight:700}
+.b-green{background:var(--accent-soft);color:var(--accent)}
+.b-amber{background:var(--amber-soft);color:var(--amber)}
+.b-red{background:var(--red-soft);color:var(--red)}
+.b-blue{background:var(--blue-soft);color:var(--blue)}
+
+/* Book Cards */
+.bookcard{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px;box-shadow:var(--shadow-sm);transition:all .18s ease}
+.bookcard:hover{transform:translateY(-3px);border-color:var(--accent);box-shadow:0 14px 30px rgba(219,39,119,0.14)}
+.bookcover{height:106px;border-radius:12px;display:flex;align-items:flex-end;padding:12px;color:#fff;font-weight:800;font-size:12px;letter-spacing:.4px;box-shadow:inset 0 -30px 40px rgba(0,0,0,0.18)}
+
+/* Animations & Charts */
+.page{display:none}
+.page.active{display:block;animation:fadeIn .22s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.bars{display:flex;align-items:flex-end;gap:14px;height:155px;padding-top:16px}
+.barwrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;height:100%;justify-content:flex-end}
+.bar{width:100%;background:linear-gradient(180deg,#f472b6 0%,#db2777 100%);border-radius:9px 9px 4px 4px;min-height:14px;transition:all .25s ease;box-shadow:0 4px 12px rgba(219,39,119,0.22)}
+.bar:hover{filter:brightness(1.06);transform:scaleY(1.03);transform-origin:bottom}
+.barlabel{font-size:11.5px;color:var(--muted);font-weight:700}
+
+/* Switches & Toast */
+.settingrow{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid var(--line-soft)}
+.switch{position:relative;display:inline-block;width:44px;height:24px}
+.switch input{opacity:0;width:0;height:0}
+.slider{position:absolute;inset:0;background:#e5c3d5;border-radius:24px;cursor:pointer;transition:.2s}
+.slider:before{content:"";position:absolute;height:18px;width:18px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,0.2)}
+input:checked + .slider{background:var(--accent)}
+input:checked + .slider:before{transform:translateX(20px)}
+.toast{position:fixed;right:24px;bottom:24px;background:var(--sidebar);color:#fff;padding:13px 18px;border-radius:12px;font-size:12.5px;font-weight:700;box-shadow:0 14px 34px rgba(36,13,26,0.32);z-index:100;border-left:4px solid #f472b6}
+.toast.error{background:var(--red);border-left-color:#fff}
+
+@media(max-width:1050px){.featured-row{grid-template-columns:repeat(2,1fr)}.hero{flex-direction:column;text-align:center}.hero-actions{justify-content:center}}
+@media(max-width:960px){.stats{grid-template-columns:repeat(2,1fr)}.content,.grid2,.grid3,.formgrid{grid-template-columns:1fr}.side{width:210px}.main{margin-left:210px;padding:20px}}
+@media(max-width:680px){.side{position:static;width:100%}.main{margin-left:0}.featured-row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- PAGE 1: LOGIN -->
+<div id="login" class="login">
+  <form class="loginbox" id="loginForm">
+    <div class="brand"><span class="brand-icon">📚</span>libraflow<span>.</span></div>
+    <p class="muted">Library Book Search & Borrowing Management System.<br>Sign in to manage books, loans, and members.</p>
+    <div class="field"><label>Email address</label><input id="email" type="email" required value="librarian@libraflow.edu"></div>
+    <div class="field"><label>Password</label><input id="password" type="password" required value="Library123!"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin:8px 0 16px">
+      <label class="muted"><input type="checkbox" checked> Remember me</label>
+      <button type="button" class="linkbtn" onclick="toast('Demo mode: Use prefilled credentials.')">Forgot password?</button>
+    </div>
+    <button class="btn primary full" type="submit">Sign in →</button>
+    <p class="muted" style="margin-top:16px;text-align:center">New library? <button type="button" class="linkbtn" onclick="showAuth('signup')">Create an account</button></p>
+  </form>
+</div>
+
+<!-- PAGE 2: SIGN UP -->
+<div id="signup" class="login hidden">
+  <form class="loginbox" id="signupForm">
+    <div class="brand"><span class="brand-icon">📚</span>libraflow<span>.</span></div>
+    <p class="muted">Register your university or city library workspace.</p>
+    <div class="field"><label>Library name</label><input id="suLib" required placeholder="e.g. Central University Library"></div>
+    <div class="field"><label>Librarian name</label><input id="suName" required placeholder="e.g. Rida Fatima"></div>
+    <div class="field"><label>Email address</label><input id="suEmail" type="email" required placeholder="admin@library.edu"></div>
+    <div class="field"><label>Password</label><input id="suPass" type="password" required placeholder="Minimum 8 characters"></div>
+    <button class="btn primary full" type="submit">Create workspace →</button>
+    <p class="muted" style="margin-top:16px;text-align:center">Already registered? <button type="button" class="linkbtn" onclick="showAuth('login')">Sign in</button></p>
+  </form>
+</div>
+
+<!-- MAIN APP -->
+<div id="app" class="app hidden">
+  <aside class="side">
+    <div class="brand"><span class="brand-icon">📚</span>libraflow<span>.</span></div>
+    <div class="navgroup">Main Menu</div>
+    <div class="nav active" data-page="dashboard">⌂ &nbsp; Home</div>
+    <div class="nav" data-page="catalog">⌕ &nbsp; Book Catalog</div>
+    <div class="nav" data-page="borrow">⇄ &nbsp; Borrow Book</div>
+    <div class="nav" data-page="activeLoans">◷ &nbsp; Issued Books</div>
+    <div class="nav" data-page="addBook">＋ &nbsp; Add New Book</div>
+    <div class="navgroup">Members & Admin</div>
+    <div class="nav" data-page="members">♙ &nbsp; Members</div>
+    <div class="nav" data-page="reservations">★ &nbsp; Reservations</div>
+    <div class="nav" data-page="fines">₨ &nbsp; Fines & History</div>
+    <div class="nav" data-page="settings">⚙ &nbsp; Settings</div>
+    <div class="sidefoot">Smart Library Workspace<br>10+ Connected Pages</div>
+    <div class="nav" id="logout">↪ &nbsp; Sign out</div>
+  </aside>
+
+  <main class="main">
+    <div class="top">
+      <div class="top-left"><span class="status-dot"></span><span id="libTitle">Central Library Workspace</span></div>
+      <div class="top-right">
+        <span id="date" class="pill-date"></span>
+        <button class="btn" id="themeToggle" type="button" onclick="toggleTheme()">🌙 Dark</button>
+      </div>
+    </div>
+
+    <!-- PAGE 3: DASHBOARD -->
+    <section class="page active" id="dashboard">
+      <div class="hero">
+        <div class="hero-text">
+          <div class="hero-pill">📖 Smart Library Portal</div>
+          <h2>Discover, Borrow & Manage Books Effortlessly</h2>
+          <p>Search the entire catalog, issue books to students & faculty, track due dates, and manage reservations from one modern workspace.</p>
+          <div class="hero-actions">
+            <button class="btn btn-white" onclick="go('catalog')">⌕ Browse Book Catalog</button>
+            <button class="btn btn-glass" onclick="go('borrow')">⇄ Issue a Book</button>
+            <button class="btn btn-glass" onclick="exportCSV()">↓ Export CSV</button>
+          </div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <svg width="210" height="145" viewBox="0 0 210 145" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="105" cy="128" rx="82" ry="11" fill="rgba(0,0,0,0.18)"/>
+            <rect x="28" y="92" width="154" height="30" rx="6" fill="#fff"/>
+            <rect x="36" y="99" width="138" height="16" rx="3" fill="#fce7f3"/>
+            <rect x="28" y="92" width="16" height="30" rx="4" fill="#9d174d"/>
+            <rect x="42" y="62" width="132" height="28" rx="6" fill="#fbcfe8"/>
+            <rect x="52" y="68" width="112" height="16" rx="3" fill="#fdf2f8"/>
+            <rect x="42" y="62" width="14" height="28" rx="4" fill="#be185d"/>
+            <rect x="56" y="34" width="114" height="26" rx="6" fill="#f9a8d4"/>
+            <rect x="66" y="40" width="94" height="14" rx="3" fill="#fff"/>
+            <rect x="56" y="34" width="14" height="26" rx="4" fill="#831843"/>
+            <path d="M126 14L133 26L146 28L136 37L139 50L126 43L113 50L116 37L106 28L119 26L126 14Z" fill="#fde68a"/>
+            <circle cx="44" cy="28" r="6" fill="rgba(255,255,255,0.55)"/>
+            <circle cx="176" cy="52" r="5" fill="rgba(255,255,255,0.55)"/>
+          </svg>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="card"><div class="statlabel">Total Books</div><div class="num" id="statBooks">0</div><div class="muted">In library catalog</div></div>
+        <div class="card"><div class="statlabel">Available Copies</div><div class="num" id="statAvail" style="color:var(--accent)">0</div><div class="muted">Ready to borrow</div></div>
+        <div class="card"><div class="statlabel">Currently Borrowed</div><div class="num" id="statIssued" style="color:var(--blue)">0</div><div class="muted">Active student loans</div></div>
+        <div class="card"><div class="statlabel">Overdue / Late</div><div class="num" id="statOverdue" style="color:var(--red)">0</div><div class="muted">Past return due date</div></div>
+      </div>
+      <div class="featured-row">
+        <div class="fbook" onclick="go('catalog')"><div class="fthumb" style="background:linear-gradient(135deg,#db2777,#f472b6)">📘</div><div><strong>Clean Code</strong><div class="muted">Software Eng.</div></div></div>
+        <div class="fbook" onclick="go('catalog')"><div class="fthumb" style="background:linear-gradient(135deg,#9d174d,#ec4899)">📕</div><div><strong>Everyday Things</strong><div class="muted">HCI & Design</div></div></div>
+        <div class="fbook" onclick="go('catalog')"><div class="fthumb" style="background:linear-gradient(135deg,#7c3aed,#a78bfa)">📗</div><div><strong>Algorithms</strong><div class="muted">Computer Sci.</div></div></div>
+        <div class="fbook" onclick="go('catalog')"><div class="fthumb" style="background:linear-gradient(135deg,#be185d,#fb7185)">📙</div><div><strong>Atomic Habits</strong><div class="muted">Business</div></div></div>
+      </div>
+      <div class="content">
+        <div class="card">
+          <h3>Weekly Borrowing Activity</h3>
+          <div class="bars" id="weekChart"></div>
+        </div>
+        <div class="card">
+          <h3>Quick Actions</h3>
+          <div style="display:grid;gap:9px">
+            <button class="btn primary" onclick="go('catalog')">⌕ &nbsp; Search Book Catalog</button>
+            <button class="btn" onclick="go('borrow')">⇄ &nbsp; Issue a Book to Member</button>
+            <button class="btn" onclick="go('addBook')">＋ &nbsp; Add New Book to Shelf</button>
+            <button class="btn" onclick="go('activeLoans')">◷ &nbsp; Process Book Returns</button>
+          </div>
+          <p class="muted" style="margin-top:14px">Standard borrowing period is 14 days. Late returns incur Rs. 50/day fine.</p>
+        </div>
+      </div>
+      <div class="card tablecard">
+        <h3>Recent Borrowing Transactions</h3>
+        <div class="tablewrap">
+          <table><thead><tr><th>BOOK TITLE</th><th>MEMBER</th><th>ISSUE DATE</th><th>DUE DATE</th><th>STATUS</th></tr></thead><tbody id="recentLoans"></tbody></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 4: BOOK CATALOG / SEARCH -->
+    <section class="page" id="catalog">
+      <div class="heading">
+        <div><h1>Book Catalog</h1><p>Search books by title, author, ISBN, or category.</p></div>
+        <button class="btn primary" onclick="go('addBook')">＋ Add Book</button>
+      </div>
+      <div class="card">
+        <div class="toolbar">
+          <input id="bookQ" placeholder="Search title, author or ISBN..." oninput="renderCatalog()" style="flex:1;min-width:220px">
+          <select id="catFilter" onchange="renderCatalog()">
+            <option value="">All categories</option>
+            <option value="Computer Science">Computer Science</option>
+            <option value="Software Engineering">Software Engineering</option>
+            <option value="Data Science">Data Science</option>
+            <option value="Literature">Literature</option>
+            <option value="Business">Business</option>
+          </select>
+          <select id="availFilter" onchange="renderCatalog()">
+            <option value="">All availability</option>
+            <option value="available">Available only</option>
+            <option value="issued">Out of stock</option>
+          </select>
+        </div>
+        <div class="grid3" id="catalogGrid"></div>
+      </div>
+    </section>
+
+    <!-- PAGE 5: BORROW / ISSUE BOOK -->
+    <section class="page" id="borrow">
+      <div class="heading">
+        <div><h1>Borrow / Issue Book</h1><p>Assign an available book copy to a registered library member.</p></div>
+      </div>
+      <div class="card" style="max-width:680px">
+        <form id="borrowForm">
+          <div class="field"><label>Select Available Book</label><select id="bBook" required></select></div>
+          <div class="field"><label>Select Library Member</label><select id="bMember" required></select></div>
+          <div class="formgrid">
+            <div class="field"><label>Issue Date</label><input id="bIssue" type="date" required value="2026-12-22"></div>
+            <div class="field"><label>Return Due Date</label><input id="bDue" type="date" required value="2027-01-05"></div>
+          </div>
+          <div style="margin-top:14px;display:flex;gap:10px">
+            <button class="btn primary" type="submit">⇄ Confirm & Issue Book</button>
+            <button class="btn" type="button" onclick="go('catalog')">Browse Catalog</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- PAGE 6: ISSUED BOOKS & RETURNS -->
+    <section class="page" id="activeLoans">
+      <div class="heading">
+        <div><h1>Issued Books & Returns</h1><p>Track borrowed books and mark copies as returned.</p></div>
+      </div>
+      <div class="card">
+        <div class="tablewrap">
+          <table><thead><tr><th>BOOK</th><th>ISBN</th><th>MEMBER</th><th>DUE DATE</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody id="loanRows"></tbody></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 7: ADD NEW BOOK -->
+    <section class="page" id="addBook">
+      <div class="heading">
+        <div><h1>Add New Book</h1><p>Register a new title into the library catalog.</p></div>
+        <button class="btn" onclick="go('catalog')">← Back to Catalog</button>
+      </div>
+      <div class="card">
+        <form id="addBookForm">
+          <div class="formgrid">
+            <div class="field"><label>Book Title</label><input id="nbTitle" required placeholder="e.g. Designing Data-Intensive Applications"></div>
+            <div class="field"><label>Author Name</label><input id="nbAuthor" required placeholder="e.g. Martin Kleppmann"></div>
+            <div class="field"><label>ISBN</label><input id="nbIsbn" required placeholder="e.g. 978-1449373320"></div>
+            <div class="field"><label>Category</label>
+              <select id="nbCat">
+                <option>Computer Science</option>
+                <option>Software Engineering</option>
+                <option>Data Science</option>
+                <option>Literature</option>
+                <option>Business</option>
+              </select>
+            </div>
+            <div class="field"><label>Total Copies</label><input id="nbCopies" type="number" min="1" value="3" required></div>
+            <div class="field"><label>Shelf Location</label><input id="nbShelf" placeholder="e.g. Rack A-04"></div>
+          </div>
+          <div style="margin-top:14px;display:flex;gap:10px">
+            <button class="btn primary" type="submit">Save Book to Catalog</button>
+            <button class="btn" type="reset">Clear</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- PAGE 8: MEMBERS -->
+    <section class="page" id="members">
+      <div class="heading">
+        <div><h1>Library Members</h1><p>Manage registered students, faculty, and active cards.</p></div>
+      </div>
+      <div class="card">
+        <h3>Register new member</h3>
+        <form id="memberForm" class="toolbar">
+          <input id="mmName" required placeholder="Full name">
+          <input id="mmId" required placeholder="Card ID (e.g. LIB-105)">
+          <select id="mmRole"><option>Student</option><option>Faculty</option></select>
+          <button class="btn primary" type="submit">＋ Add Member</button>
+        </form>
+        <div class="tablewrap">
+          <table><thead><tr><th>MEMBER</th><th>CARD ID</th><th>ROLE</th><th>BOOKS BORROWED</th><th>STATUS</th></tr></thead><tbody id="memberRows"></tbody></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 9: RESERVATIONS -->
+    <section class="page" id="reservations">
+      <div class="heading">
+        <div><h1>Book Reservations</h1><p>Hold requests submitted by members for popular books.</p></div>
+      </div>
+      <div class="card">
+        <div class="tablewrap">
+          <table><thead><tr><th>BOOK TITLE</th><th>REQUESTED BY</th><th>DATE</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody id="resRows"></tbody></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 10: FINES & HISTORY -->
+    <section class="page" id="fines">
+      <div class="heading">
+        <div><h1>Fines & History</h1><p>Overview of late return fines and payment status.</p></div>
+        <button class="btn primary" onclick="exportCSV()">↓ Export CSV</button>
+      </div>
+      <div class="grid3" style="margin-bottom:16px">
+        <div class="card"><div class="statlabel">Total Pending Fines</div><div class="num" style="color:var(--red)" id="finePending">Rs. 250</div><div class="muted">Unpaid overdue charges</div></div>
+        <div class="card"><div class="statlabel">Collected This Month</div><div class="num" style="color:var(--accent)">Rs. 1,400</div><div class="muted">Cleared by members</div></div>
+        <div class="card"><div class="statlabel">Grace Period</div><div class="num">2 Days</div><div class="muted">Before fine applies</div></div>
+      </div>
+      <div class="card">
+        <div class="tablewrap">
+          <table><thead><tr><th>MEMBER</th><th>BOOK</th><th>DAYS LATE</th><th>AMOUNT</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody id="fineRows"></tbody></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 11: SETTINGS -->
+    <section class="page" id="settings">
+      <div class="heading">
+        <div><h1>Settings</h1><p>Configure borrowing rules, fines, and workspace theme.</p></div>
+        <button class="btn primary" onclick="saveSettings()">Save Settings</button>
+      </div>
+      <div class="grid2">
+        <div class="card">
+          <h3>Library Profile</h3>
+          <div class="field"><label>Library Name</label><input id="setLib" value="Central University Library"></div>
+          <div class="field"><label>Loan Duration (Days)</label><input type="number" value="14"></div>
+          <div class="field"><label>Late Fine per Day (Rs.)</label><input type="number" value="50"></div>
+        </div>
+        <div class="card">
+          <h3>System Preferences</h3>
+          <div class="settingrow"><div><strong>Auto-send Due Date Reminders</strong><div class="muted">Email members 2 days before due date</div></div><label class="switch"><input type="checkbox" checked><span class="slider"></span></label></div>
+          <div class="settingrow"><div><strong>Allow Online Reservations</strong><div class="muted">Let members hold unavailable books</div></div><label class="switch"><input type="checkbox" checked><span class="slider"></span></label></div>
+          <div class="settingrow" style="border:none"><div><strong>Dark Mode Interface</strong><div class="muted">Switch between light and dark theme</div></div><label class="switch"><input type="checkbox" id="darkSwitch" onchange="toggleTheme()"><span class="slider"></span></label></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+let books=[
+  {id:1,title:'Clean Code',author:'Robert C. Martin',isbn:'978-0132350884',cat:'Software Engineering',copies:4,avail:3,shelf:'Rack A-01',color:'linear-gradient(135deg,#be185d,#ec4899)'},
+  {id:2,title:'The Design of Everyday Things',author:'Don Norman',isbn:'978-0465050659',cat:'Computer Science',copies:3,avail:2,shelf:'Rack B-02',color:'linear-gradient(135deg,#1e3a8a,#2563eb)'},
+  {id:3,title:'Introduction to Algorithms',author:'Thomas H. Cormen',isbn:'978-0262033848',cat:'Computer Science',copies:2,avail:0,shelf:'Rack A-04',color:'linear-gradient(135deg,#b45309,#d97706)'},
+  {id:4,title:'Hands-On Machine Learning',author:'Aurélien Géron',isbn:'978-1492032649',cat:'Data Science',copies:5,avail:4,shelf:'Rack C-03',color:'linear-gradient(135deg,#9d174d,#f472b6)'},
+  {id:5,title:'Atomic Habits',author:'James Clear',isbn:'978-0735211292',cat:'Business',copies:3,avail:2,shelf:'Rack D-01',color:'linear-gradient(135deg,#334155,#475569)'},
+  {id:6,title:'The Pragmatic Programmer',author:'David Thomas',isbn:'978-0135957059',cat:'Software Engineering',copies:2,avail:1,shelf:'Rack A-02',color:'linear-gradient(135deg,#7c3aed,#ec4899)'}
+];
+let members=[
+  {id:'LIB-101',name:'Rida Fatima',role:'Student',status:'Active'},
+  {id:'LIB-102',name:'Ali Hassan',role:'Student',status:'Active'},
+  {id:'LIB-103',name:'Dr. Sana Malik',role:'Faculty',status:'Active'},
+  {id:'LIB-104',name:'Hamza Ahmed',role:'Student',status:'Active'}
+];
+let loans=[
+  {id:1,bookId:1,title:'Clean Code',isbn:'978-0132350884',member:'Rida Fatima',issue:'2026-12-12',due:'2026-12-26',status:'Issued'},
+  {id:2,bookId:3,title:'Introduction to Algorithms',isbn:'978-0262033848',member:'Ali Hassan',issue:'2026-12-01',due:'2026-12-15',status:'Overdue'},
+  {id:3,bookId:2,title:'The Design of Everyday Things',isbn:'978-0465050659',member:'Dr. Sana Malik',issue:'2026-12-18',due:'2027-01-01',status:'Issued'}
+];
+let reservations=[
+  {title:'Introduction to Algorithms',member:'Hamza Ahmed',date:'2026-12-21',status:'Pending'},
+  {title:'Clean Code',member:'Ali Hassan',date:'2026-12-22',status:'Approved'}
+];
+let fines=[
+  {member:'Ali Hassan',book:'Introduction to Algorithms',days:5,amount:250,status:'Unpaid'},
+  {member:'Hamza Ahmed',book:'Atomic Habits',days:2,amount:100,status:'Paid'}
+];
+
+function toast(msg,err=false){const t=$('toast');t.textContent=msg;t.classList.remove('hidden','error');if(err)t.classList.add('error');setTimeout(()=>t.classList.add('hidden'),2800)}
+function showAuth(w){$('login').classList.toggle('hidden',w!=='login');$('signup').classList.toggle('hidden',w!=='signup')}
+function toggleTheme(){
+  document.body.classList.toggle('dark');
+  const d=document.body.classList.contains('dark');
+  $('themeToggle').textContent=d?'☀ Light':'🌙 Dark';
+  if($('darkSwitch')) $('darkSwitch').checked=d;
+}
+
+$('loginForm').onsubmit=e=>{e.preventDefault();$('login').classList.add('hidden');$('app').classList.remove('hidden');renderAll();toast('Welcome to LibraFlow!')}
+$('signupForm').onsubmit=e=>{e.preventDefault();$('libTitle').textContent=$('suLib').value;$('setLib').value=$('suLib').value;$('signup').classList.add('hidden');$('app').classList.remove('hidden');renderAll();toast('Library workspace created!')}
+$('logout').onclick=()=>{$('app').classList.add('hidden');showAuth('login');toast('Signed out.')}
+
+function go(p){
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  $(p).classList.add('active');
+  document.querySelectorAll('.nav[data-page]').forEach(n=>n.classList.toggle('active',n.dataset.page===p));
+  renderAll();
+}
+document.querySelectorAll('.nav[data-page]').forEach(n=>n.onclick=()=>go(n.dataset.page));
+$('date').textContent=new Date().toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+
+function renderDashboard(){
+  $('statBooks').textContent=books.reduce((s,b)=>s+b.copies,0);
+  $('statAvail').textContent=books.reduce((s,b)=>s+b.avail,0);
+  $('statIssued').textContent=loans.filter(l=>l.status!=='Returned').length;
+  $('statOverdue').textContent=loans.filter(l=>l.status==='Overdue').length;
+  $('recentLoans').innerHTML=loans.slice(0,5).map(l=>`<tr><td><strong>${l.title}</strong></td><td>${l.member}</td><td>${l.issue}</td><td>${l.due}</td><td><span class="badge ${l.status==='Returned'?'b-green':l.status==='Overdue'?'b-red':'b-blue'}">${l.status}</span></td></tr>`).join('');
+  const days=[{d:'Mon',v:62},{d:'Tue',v:85},{d:'Wed',v:74},{d:'Thu',v:92},{d:'Fri',v:79},{d:'Sat',v:54},{d:'Sun',v:40}];
+  $('weekChart').innerHTML=days.map(x=>`<div class="barwrap"><div class="bar" style="height:${x.v}%"></div><div class="barlabel">${x.d}</div></div>`).join('');
+}
+
+function renderCatalog(){
+  const q=($('bookQ')?.value||'').toLowerCase();
+  const c=$('catFilter')?.value||'';
+  const a=$('availFilter')?.value||'';
+  const list=books.filter(b=>(!q||b.title.toLowerCase().includes(q)||b.author.toLowerCase().includes(q)||b.isbn.toLowerCase().includes(q))&&(!c||b.cat===c)&&(!a||(a==='available'?b.avail>0:b.avail===0)));
+  $('catalogGrid').innerHTML=list.map(b=>`<div class="bookcard">
+    <div class="bookcover" style="background:${b.color}">${b.cat}</div>
+    <div><strong>${b.title}</strong><div class="muted">${b.author} · ${b.shelf}</div></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:auto">
+      <span class="badge ${b.avail>0?'b-green':'b-red'}">${b.avail}/${b.copies} available</span>
+      <button class="btn" ${b.avail===0?'disabled':''} onclick="quickBorrow(${b.id})">${b.avail>0?'Borrow':'Waitlist'}</button>
+    </div>
+  </div>`).join('')||'<p class="muted">No matching books found.</p>';
+  $('bBook').innerHTML=books.filter(b=>b.avail>0).map(b=>`<option value="${b.id}">${b.title} (${b.avail} available)</option>`).join('');
+  $('bMember').innerHTML=members.map(m=>`<option value="${m.name}">${m.name} (${m.id})</option>`).join('');
+}
+
+function quickBorrow(id){go('borrow');$('bBook').value=id}
+
+$('borrowForm').onsubmit=e=>{
+  e.preventDefault();
+  const id=Number($('bBook').value);
+  const b=books.find(x=>x.id===id);
+  if(!b||b.avail<=0)return toast('Book not available!',true);
+  b.avail-=1;
+  loans.unshift({id:Date.now(),bookId:b.id,title:b.title,isbn:b.isbn,member:$('bMember').value,issue:$('bIssue').value,due:$('bDue').value,status:'Issued'});
+  toast(`Issued "${b.title}" to ${$('bMember').value}`);
+  go('activeLoans');
+};
+
+function renderLoans(){
+  $('loanRows').innerHTML=loans.map(l=>`<tr><td><strong>${l.title}</strong></td><td>${l.isbn}</td><td>${l.member}</td><td>${l.due}</td><td><span class="badge ${l.status==='Returned'?'b-green':l.status==='Overdue'?'b-red':'b-blue'}">${l.status}</span></td><td>${l.status!=='Returned'?`<button class="btn" onclick="returnBook(${l.id})">Mark Returned</button>`:'<span class="muted">Completed</span>'}</td></tr>`).join('');
+}
+
+function returnBook(loanId){
+  const l=loans.find(x=>x.id===loanId);if(!l)return;
+  l.status='Returned';
+  const b=books.find(x=>x.id===l.bookId);if(b)b.avail=Math.min(b.copies,b.avail+1);
+  toast(`"${l.title}" marked as returned!`);renderAll();
+}
+
+$('addBookForm').onsubmit=e=>{
+  e.preventDefault();
+  const c=Number($('nbCopies').value)||1;
+  books.unshift({id:Date.now(),title:$('nbTitle').value.trim(),author:$('nbAuthor').value.trim(),isbn:$('nbIsbn').value.trim(),cat:$('nbCat').value,copies:c,avail:c,shelf:$('nbShelf').value.trim()||'Rack A-05',color:'linear-gradient(135deg,#db2777,#f472b6)'});
+  e.target.reset();toast('New book added to catalog!');go('catalog');
+};
+
+function renderMembers(){
+  $('memberRows').innerHTML=members.map(m=>{
+    const cnt=loans.filter(l=>l.member===m.name&&l.status!=='Returned').length;
+    return `<tr><td><strong>${m.name}</strong></td><td>${m.id}</td><td><span class="badge b-blue">${m.role}</span></td><td>${cnt}</td><td><span class="badge b-green">${m.status}</span></td></tr>`;
+  }).join('');
+}
+$('memberForm').onsubmit=e=>{
+  e.preventDefault();
+  members.unshift({id:$('mmId').value.trim(),name:$('mmName').value.trim(),role:$('mmRole').value,status:'Active'});
+  e.target.reset();renderMembers();renderCatalog();toast('Member registered!');
+};
+
+function renderRes(){
+  $('resRows').innerHTML=reservations.map((r,i)=>`<tr><td><strong>${r.title}</strong></td><td>${r.member}</td><td>${r.date}</td><td><span class="badge ${r.status==='Approved'?'b-green':r.status==='Rejected'?'b-red':'b-amber'}">${r.status}</span></td><td>${r.status==='Pending'?`<button class="btn" onclick="reservations[${i}].status='Approved';renderRes();toast('Reservation approved!')">Approve</button> <button class="btn danger" onclick="reservations[${i}].status='Rejected';renderRes();toast('Reservation declined.')">Decline</button>`:'<span class="muted">Done</span>'}</td></tr>`).join('');
+}
+
+function renderFines(){
+  const pend=fines.filter(f=>f.status==='Unpaid').reduce((s,f)=>s+f.amount,0);
+  $('finePending').textContent='Rs. '+pend;
+  $('fineRows').innerHTML=fines.map((f,i)=>`<tr><td><strong>${f.member}</strong></td><td>${f.book}</td><td>${f.days} days</td><td>Rs. ${f.amount}</td><td><span class="badge ${f.status==='Paid'?'b-green':'b-red'}">${f.status}</span></td><td>${f.status==='Unpaid'?`<button class="btn" onclick="fines[${i}].status='Paid';renderFines();toast('Fine marked paid!')">Mark Paid</button>`:'<span class="muted">Cleared</span>'}</td></tr>`).join('');
+}
+
+function saveSettings(){$('libTitle').textContent=$('setLib').value;toast('Library settings saved!')}
+function exportCSV(){
+  const csv=['Book,ISBN,Member,IssueDate,DueDate,Status',...loans.map(l=>`"${l.title}",${l.isbn},"${l.member}",${l.issue},${l.due},${l.status}`)].join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='library_loans.csv';a.click();toast('CSV exported!');
+}
+function renderAll(){renderDashboard();renderCatalog();renderLoans();renderMembers();renderRes();renderFines()}
+</script>
+</body>
+</html>
